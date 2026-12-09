@@ -34,10 +34,28 @@
   a{color:inherit}
   .container{width:100%;max-width:var(--max);margin:0 auto;padding:0 24px}
 
-  /* ================= NOTICE STRIP ================= */
-  .notice{background:var(--red);color:#fff;font-size:13.5px}
-  .notice .container{display:flex;align-items:center;justify-content:center;gap:10px;min-height:40px;padding-top:8px;padding-bottom:8px;text-align:center}
+  /* ================= STICKY TOP BAR (notice + nav) ================= */
+  .topbar{position:fixed;top:0;left:0;right:0;z-index:50;transition:background .4s,box-shadow .4s,backdrop-filter .4s}
+  .topbar.scrolled{
+    background:rgba(12,13,18,.78);
+    backdrop-filter:saturate(160%) blur(14px);-webkit-backdrop-filter:saturate(160%) blur(14px);
+    box-shadow:0 10px 30px -12px rgba(0,0,0,.6);
+  }
+  .notice{position:relative;overflow:hidden;color:#fff;font-size:13.5px;
+    background:linear-gradient(90deg,var(--red-dark),var(--red) 30%,var(--red) 70%,var(--red-dark))}
+  .notice::after{ /* light sweep across the strip */
+    content:"";position:absolute;top:0;bottom:0;width:35%;left:-40%;
+    background:linear-gradient(90deg,transparent,rgba(255,255,255,.22),transparent);
+    animation:sweep 6s 1.5s ease-in-out infinite}
+  .notice .container{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:10px;
+    min-height:40px;padding-top:8px;padding-bottom:8px;text-align:center;transition:min-height .35s,padding .35s}
   .notice .dot{flex:0 0 auto;width:7px;height:7px;border-radius:50%;background:#fff;animation:ping 1.8s infinite}
+  .notice .short{display:none}
+  .topbar.scrolled .notice .container{min-height:30px;padding-top:5px;padding-bottom:5px}
+  .topbar.scrolled .notice{font-size:12.5px}
+  .progress-line{position:absolute;left:0;bottom:0;height:2px;width:100%;transform-origin:left;transform:scaleX(0);
+    background:linear-gradient(90deg,var(--red),var(--red-2));opacity:0;transition:opacity .3s}
+  .topbar.scrolled .progress-line{opacity:1}
 
   /* ================= HERO (dark) ================= */
   .hero{
@@ -56,10 +74,18 @@
     -webkit-mask-image:radial-gradient(ellipse at 60% 40%,#000 20%,transparent 75%);
   }
 
-  header{position:relative;z-index:5}
-  .nav{display:flex;align-items:center;justify-content:space-between;height:78px;border-bottom:1px solid rgba(255,255,255,.08)}
+  header{position:relative;color:#fff}
+  .nav{display:flex;align-items:center;justify-content:space-between;height:78px;border-bottom:1px solid rgba(255,255,255,.08);transition:height .35s,border-color .35s}
+  .topbar.scrolled .nav{height:62px;border-color:transparent}
   .brand{display:flex;align-items:center;gap:12px;text-decoration:none}
-  .brand-mark{width:44px;height:44px;border-radius:10px;background:#fff;display:grid;place-items:center}
+  .brand-mark{width:44px;height:44px;border-radius:10px;background:#fff;display:grid;place-items:center;transition:transform .35s}
+  .topbar.scrolled .brand-mark{transform:scale(.86)}
+  .nav-links a.link{position:relative;padding:4px 0}
+  .nav-links a.link::after{content:"";position:absolute;left:0;right:0;bottom:-2px;height:2px;background:var(--red-2);
+    transform:scaleX(0);transform-origin:left;transition:transform .35s cubic-bezier(.2,.7,.2,1)}
+  .nav-links a.link:hover::after,.nav-links a.link.active::after{transform:scaleX(1)}
+  .nav-links a.link.active{color:#fff}
+  section[id]{scroll-margin-top:100px}
   .brand-mark svg{width:32px;height:24px}
   .brand-name{font-weight:600;font-size:17px;line-height:1.15}
   .brand-name small{display:block;font-weight:400;font-size:12px;color:#9ba1ad;letter-spacing:.04em}
@@ -68,7 +94,7 @@
   .nav-links a:hover{color:#fff}
   .nav-links .btn{height:40px;padding:0 16px;font-size:14px}
 
-  .hero-body{position:relative;z-index:2;display:grid;grid-template-columns:1.05fr .95fr;gap:56px;align-items:center;padding-top:80px;padding-bottom:100px}
+  .hero-body{position:relative;z-index:2;display:grid;grid-template-columns:1.05fr .95fr;gap:56px;align-items:center;padding-top:calc(var(--bar-h,118px) + 80px);padding-bottom:100px}
   .eyebrow{display:inline-flex;align-items:center;gap:10px;font-size:12.5px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:#ff7a8a;margin-bottom:20px}
   .eyebrow::before{content:"";width:28px;height:1.5px;background:var(--red-2)}
   h1{font-size:clamp(34px,4.6vw,54px);line-height:1.08;font-weight:600;letter-spacing:-.02em;margin-bottom:22px}
@@ -224,11 +250,12 @@
   @keyframes ripple{0%{transform:scale(.3);opacity:0}15%{opacity:1}100%{transform:scale(1);opacity:0}}
   @keyframes ping{0%{box-shadow:0 0 0 0 rgba(255,255,255,.7)}80%,100%{box-shadow:0 0 0 8px rgba(255,255,255,0)}}
   @keyframes pulse{0%{transform:scale(.9);opacity:1}100%{transform:scale(1.35);opacity:0}}
+  @keyframes sweep{0%,55%{left:-40%}100%{left:110%}}
   @keyframes beat{0%,100%{transform:scale(1)}15%{transform:scale(1.25)}30%{transform:scale(1)}45%{transform:scale(1.15)}}
 
   /* ================= RESPONSIVE ================= */
   @media (max-width:920px){
-    .hero-body{grid-template-columns:1fr;gap:56px;padding-top:56px;padding-bottom:72px}
+    .hero-body{grid-template-columns:1fr;gap:56px;padding-top:calc(var(--bar-h,140px) + 56px);padding-bottom:72px}
     .rings{width:520px;height:520px}
     .section-head{grid-template-columns:1fr;gap:14px;margin-bottom:34px}
     .svc-grid{grid-template-columns:1fr}
@@ -243,6 +270,9 @@
   }
   @media (max-width:640px){
     .nav-links .hide-sm{display:none}
+    .notice .full{display:none}
+    .notice .short{display:inline}
+    .topbar.scrolled .nav{height:58px}
     .brand-name{font-size:15.5px}
     .lead{font-size:16.5px}
     .actions .btn{flex:1 1 100%}
@@ -256,13 +286,11 @@
 </head>
 <body>
 
-<div class="notice">
-  <div class="container"><span class="dot"></span><span>Our website is being rebuilt — the online catalogue is coming soon. Please call or email us for enquiries.</span></div>
+<!-- ================= STICKY TOP BAR ================= -->
+<div class="topbar" id="topbar">
+<div class="notice" role="status">
+  <div class="container"><span class="dot"></span><span class="full">Our website is being rebuilt — the online catalogue is coming soon. Please call or email us for enquiries.</span><span class="short">Website being rebuilt — call or email us for enquiries.</span></div>
 </div>
-
-<!-- ================= HERO ================= -->
-<section class="hero">
-  <canvas id="net" aria-hidden="true"></canvas>
   <header>
     <div class="container nav">
       <a class="brand" href="#" aria-label="Vins Network Solutions — home">
@@ -277,12 +305,18 @@
         <span class="brand-name">Vins Network Solutions<small>Pune, Maharashtra</small></span>
       </a>
       <nav class="nav-links">
-        <a class="hide-sm" href="#services">Services</a>
-        <a class="hide-sm" href="#contact">Contact</a>
+        <a class="link hide-sm" href="#services">Services</a>
+        <a class="link hide-sm" href="#contact">Contact</a>
         <a class="btn btn-ghost" href="tel:+919881739110"><svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/></svg>Call us</a>
       </nav>
     </div>
   </header>
+  <span class="progress-line" id="progressLine"></span>
+</div>
+
+<!-- ================= HERO ================= -->
+<section class="hero">
+  <canvas id="net" aria-hidden="true"></canvas>
 
   <div class="container hero-body">
     <div class="stagger">
@@ -439,6 +473,31 @@
 <script>
 (function(){
   document.getElementById("yr").textContent = new Date().getFullYear();
+
+  /* sticky top bar: glass + shrink on scroll, reading progress, active link */
+  const bar = document.getElementById("topbar"), line = document.getElementById("progressLine");
+  const setBarH = () => document.documentElement.style.setProperty("--bar-h", bar.offsetHeight + "px");
+  let ticking = false;
+  function onScroll(){
+    const y = scrollY, max = document.documentElement.scrollHeight - innerHeight;
+    bar.classList.toggle("scrolled", y > 24);
+    line.style.transform = `scaleX(${max > 0 ? Math.min(1, y / max) : 0})`;
+    ticking = false;
+  }
+  addEventListener("scroll", () => { if (!ticking){ ticking = true; requestAnimationFrame(onScroll); } }, {passive:true});
+  addEventListener("resize", () => { if (!bar.classList.contains("scrolled")) setBarH(); });
+  setBarH(); onScroll();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (scrollY < 24) setBarH(); });
+
+  const links = document.querySelectorAll(".nav-links a.link");
+  if ("IntersectionObserver" in window){
+    const spy = new IntersectionObserver(es => es.forEach(e => {
+      if (e.isIntersecting) links.forEach(a => a.classList.toggle("active", a.getAttribute("href") === "#" + e.target.id));
+    }), {rootMargin:"-45% 0px -50% 0px"});
+    document.querySelectorAll("section[id]").forEach(s => spy.observe(s));
+    new IntersectionObserver(es => { if (es[0].isIntersecting) links.forEach(a => a.classList.remove("active")); },
+      {rootMargin:"-45% 0px -50% 0px"}).observe(document.querySelector(".hero"));
+  }
 
   /* scroll reveal */
   const els = document.querySelectorAll(".reveal");
